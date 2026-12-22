@@ -10,9 +10,9 @@
 # has served real traffic for a day (bootstrap-vm.sh, step 5).
 #
 # NO APPLICATION SECRETS LIVE IN GITHUB. The repository holds only what is needed
-# to reach the box (an SSH key and the host's public key); the VM itself holds two
-# read-only Doppler service tokens and resolves database, storage and LLM
-# credentials at service start. See scripts/deploy/bootstrap-vm.sh.
+# to reach the box (an SSH key and the host's public key); the VM itself holds a
+# read-only Doppler service token and resolves the site's own credentials at
+# service start. See scripts/deploy/bootstrap-vm.sh.
 #
 # The build steps below are not a pre-merge report -- with no pull_request
 # trigger they are the gate between a merged commit and production, so every one
@@ -93,22 +93,19 @@ jobs:
         # frozen. These are public identifiers, not secrets, hence repo `vars`.
         env:
           NEXT_PUBLIC_SITE_URL: https://www.hazlsolutions.com
-          NEXT_PUBLIC_VIBE_ENABLED: '1'
-          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
           NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ vars.NEXT_PUBLIC_SANITY_PROJECT_ID }}
           NEXT_PUBLIC_SANITY_DATASET: ${{ vars.NEXT_PUBLIC_SANITY_DATASET }}
           NEXT_PUBLIC_SANITY_API_VERSION: ${{ vars.NEXT_PUBLIC_SANITY_API_VERSION }}
         run: |
           missing=""
-          for v in NEXT_PUBLIC_TURNSTILE_SITE_KEY NEXT_PUBLIC_SANITY_PROJECT_ID NEXT_PUBLIC_SANITY_DATASET; do
+          for v in NEXT_PUBLIC_SANITY_PROJECT_ID NEXT_PUBLIC_SANITY_DATASET; do
             [ -z "${!v:-}" ] && missing="$missing $v"
           done
           if [ -n "$missing" ]; then
             echo "Missing build-time public config:$missing"
             echo
             echo "These are inlined at build time and cannot be fixed by Doppler at runtime."
-            echo "Without the Turnstile key every generation 403s while the CTA stays live;"
-            echo "without the Sanity ids /insights renders empty and /studio gets no config."
+            echo "Without the Sanity ids /insights renders empty and /studio gets no config."
             echo "Set them with: gh variable set <NAME> --body <value>"
             exit 1
           fi
@@ -309,14 +306,6 @@ jobs:
           cd "$APP_ROOT/releases"
           ls -1t | tail -n +6 | xargs -r sudo -u hazl rm -rf
           REMOTE
-
-      - name: Verify the studio responds
-        env:
-          HOST: ${{ secrets.EC2_HOST }}
-          USER: ${{ secrets.EC2_USER }}
-        run: |
-          code=$(ssh "$USER@$HOST" "curl -sS -o /dev/null -w '%{http_code}' --max-time 15 'http://127.0.0.1:$APP_PORT/startup/studio'" || echo 000)
-          echo "studio on the box: $code (404 is expected while VIBE_ENABLED is unset)"
 
       # Informational only. Until DNS points here this reports on whatever else
       # serves the domain, not on this box, so it must never fail the run.

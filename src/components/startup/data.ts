@@ -3,8 +3,8 @@
 
 export const CTA_URL = 'https://calendly.com/anthony-tam-hazl/30min'
 
-/** The free UI-mockup studio. Internal, so plain next/link navigation. */
-export const STUDIO_URL = '/startup/studio'
+/** The main HAZL site. External, so links to it open in a new tab. */
+export const HAZL_URL = 'https://hazl.ca'
 
 export type Partner = {
   name: string

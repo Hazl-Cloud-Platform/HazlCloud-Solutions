@@ -9,19 +9,16 @@
 # serves nothing is a self-inflicted outage.
 #
 # Order matters and is deliberate:
-#   1. rate-limit zone      -- the vhost references it; without it `nginx -t`
-#                              fails and a reload takes the FOUR NEIGHBOUR SITES
-#                              on this shared box down with it
-#   2. HTTP-only vhost      -- no TLS paths yet, so nginx -t can pass before a
+#   1. HTTP-only vhost      -- no TLS paths yet, so nginx -t can pass before a
 #                              certificate exists
-#   3. DNS flip             -- Cloudflare, grey cloud (DNS-only), matching what
+#   2. DNS flip             -- Cloudflare, grey cloud (DNS-only), matching what
 #                              deploy/nginx/hazl-solutions.conf assumes
-#   4. certbot HTTP-01      -- needs DNS pointing here first. Uses the nginx
+#   3. certbot HTTP-01      -- needs DNS pointing here first. Uses the nginx
 #                              authenticator, same as the four existing certs.
 #                              No pip plugin, so the RPM certbot and its renewal
 #                              timer are left untouched.
-#   5. full vhost           -- the real config, which references the cert paths
-#                              that now exist, plus the SSE/proxy tuning
+#   4. full vhost           -- the real config, which references the cert paths
+#                              that now exist, plus the proxy tuning
 #
 # Every reload is gated on `nginx -t`, and the neighbours are probed before and
 # after. Original DNS records are saved so the flip can be undone.
@@ -101,15 +98,7 @@ else
 fi
 fi
 
-say "step 1/5: rate-limit zone (vhost depends on it; must exist before nginx -t)"
-printf '%s\n' \
-  '# Required by /etc/nginx/conf.d/hazl-solutions.conf (location /api/vibe/).' \
-  '# conf.d is included inside http{}, which is the context limit_req_zone needs.' \
-  'limit_req_zone $binary_remote_addr zone=vibe_api:10m rate=20r/m;' \
-  | "${SSH[@]}" "$USER_@$HOST" 'sudo install -m 644 /dev/stdin /etc/nginx/conf.d/00-vibe-limits.conf'
-echo "    installed 00-vibe-limits.conf"
-
-say "step 2/5: HTTP-only vhost, so nginx -t passes before any certificate exists"
+say "step 1/4: HTTP-only vhost, so nginx -t passes before any certificate exists"
 printf '%s\n' \
   'server {' \
   '    listen 80;' \
@@ -139,7 +128,7 @@ if [ "${STOP_AFTER_NGINX:-0}" = 1 ]; then
   exit 0
 fi
 
-say "step 3/5: pointing DNS at $HOST (grey cloud / DNS-only)"
+say "step 2/4: pointing DNS at $HOST (grey cloud / DNS-only)"
 
 if [ "${SKIP_DNS:-0}" = 1 ]; then
   echo "    SKIP_DNS=1 -- DNS was changed out of band; only verifying convergence"
@@ -195,14 +184,14 @@ for i in $(seq 1 40); do
   fi
 done
 
-say "step 4/5: certificate via HTTP-01 (nginx authenticator, RPM certbot untouched)"
+say "step 3/4: certificate via HTTP-01 (nginx authenticator, RPM certbot untouched)"
 "${SSH[@]}" "$USER_@$HOST" "sudo certbot certonly --nginx --non-interactive --agree-tos \
   -m '$EMAIL' -d 'www.$ZONE_NAME' -d '$ZONE_NAME'" 2>&1 | tail -12
 "${SSH[@]}" "$USER_@$HOST" "sudo test -f /etc/letsencrypt/live/www.$ZONE_NAME/fullchain.pem" \
   || { echo "    ABORT: certificate was not issued" >&2; exit 1; }
 echo "    certificate present"
 
-say "step 5/5: installing the real vhost (TLS + SSE/proxy tuning)"
+say "step 4/4: installing the real vhost (TLS + proxy tuning)"
 scp -i "$TMP/key" -o UserKnownHostsFile="$TMP/known_hosts" -o StrictHostKeyChecking=yes \
     -o IdentitiesOnly=yes -q deploy/nginx/hazl-solutions.conf "$USER_@$HOST:/tmp/hazl-solutions.conf"
 "${SSH[@]}" "$USER_@$HOST" 'sudo install -m 644 /tmp/hazl-solutions.conf /etc/nginx/conf.d/hazl-solutions.conf'
@@ -215,7 +204,7 @@ scp -i "$TMP/key" -o UserKnownHostsFile="$TMP/known_hosts" -o StrictHostKeyCheck
 echo "    reloaded with the full vhost"
 
 say "verification"
-for p in / /startup /insights /startup/studio; do
+for p in / /startup /insights; do
   printf '    https://www.%s%-16s -> %s\n' "$ZONE_NAME" "$p" \
     "$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://www.$ZONE_NAME$p" || echo 000)"
 done
