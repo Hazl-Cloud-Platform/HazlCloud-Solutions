@@ -11,14 +11,13 @@
 # Run as root on the VM:
 #   sudo bash bootstrap-vm.sh
 #
-# Afterwards, write the two Doppler service tokens into /etc/hazl/doppler.env by
-# hand. They are the ONLY secrets on the box; everything else is resolved from
+# Afterwards, write the Doppler service token into /etc/hazl/doppler.env by
+# hand. It is the ONLY secret on the box; everything else is resolved from
 # Doppler at service start.
 set -euo pipefail
 
 APP_USER=hazl
 APP_ROOT=/srv/hazl-solutions
-STORAGE_DIR=/var/lib/hazl-vibe
 SECRETS_DIR=/etc/hazl
 # 3000 and 3001 are already taken on the shared host by other Next.js apps.
 APP_PORT=${APP_PORT:-3002}
@@ -37,12 +36,6 @@ id -u "$APP_USER" >/dev/null 2>&1 || useradd --system --create-home --shell /usr
 
 mkdir -p "$APP_ROOT/releases" "$SECRETS_DIR"
 chown -R "$APP_USER:$APP_USER" "$APP_ROOT"
-
-# Generated documents are the source of truth, not a cache: this directory is the
-# thing that must survive a redeploy, so it lives outside the release tree.
-mkdir -p "$STORAGE_DIR/designs"
-chown -R "$APP_USER:$APP_USER" "$STORAGE_DIR"
-chmod 750 "$STORAGE_DIR"
 
 chmod 700 "$SECRETS_DIR"
 
@@ -88,34 +81,28 @@ echo "    installed /etc/systemd/system/hazl-solutions.service"
 
 if [ ! -f "$SECRETS_DIR/doppler.env" ]; then
   cat > "$SECRETS_DIR/doppler.env" <<'ENVEOF'
-# Read-only Doppler SERVICE tokens. Create them with:
+# Read-only Doppler SERVICE token. Create it with:
 #   doppler configs tokens create vm --project hazl-general --config prd --plain
-#   doppler configs tokens create vm --project dr-keys    --config prd_llm_opus4-8 --plain
-# These two lines are the only secrets stored on this machine.
+# This line is the only secret stored on this machine.
 DOPPLER_TOKEN_GENERAL=
-DOPPLER_TOKEN_LLM=
 # Port this app binds on loopback. Must not collide with the other Next.js apps
 # already on this host (3000, 3001 at time of writing).
 PORT=__APP_PORT__
 ENVEOF
   sed -i "s/__APP_PORT__/$APP_PORT/" "$SECRETS_DIR/doppler.env"
   chmod 600 "$SECRETS_DIR/doppler.env"
-  echo "    created $SECRETS_DIR/doppler.env -- FILL IN THE TWO TOKENS"
+  echo "    created $SECRETS_DIR/doppler.env -- FILL IN THE TOKEN"
 fi
 
 cat <<'NEXT'
 
 ==> Remaining manual steps
 
-  1. Put the two Doppler service tokens in /etc/hazl/doppler.env
-  2. Set the studio's own secrets in Doppler (hazl-general / prd):
-        VIBE_ENABLED=1
-        VIBE_STORAGE_DIR=/var/lib/hazl-vibe
-        VIBE_TRUST_PROXY=1
+  1. Put the Doppler service token in /etc/hazl/doppler.env
+  2. Set the site's own secrets in Doppler (hazl-general / prd):
         NEXT_PUBLIC_SITE_URL=https://www.hazlsolutions.com
-        VIBE_SESSION_SECRET, VIBE_ADMIN_SESSION_SECRET, VIBE_IP_SALT   (openssl rand -hex 32)
-        VIBE_ADMIN_EMAILS, VIBE_ADMIN_PASSWORD_HASH                    (npm run vibe:hash)
-        NEXT_PUBLIC_TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY           (docs/turnstile-setup.md)
+        SANITY_API_READ_TOKEN      (only for drafts / a private dataset)
+        SANITY_REVALIDATE_SECRET   (must match the Sanity webhook's secret)
   3. TLS:  certbot --nginx -d www.hazlsolutions.com -d hazlsolutions.com
   4. Copy deploy/nginx/hazl-solutions.conf into /etc/nginx/conf.d/ and reload.
      Check the neighbour is still up FIRST:

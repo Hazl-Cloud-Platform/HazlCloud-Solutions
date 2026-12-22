@@ -2,19 +2,21 @@
 
 import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
-import { CTA_URL, STUDIO_URL } from './data'
+import { CTA_URL, HAZL_URL } from './data'
 
-// NEXT_PUBLIC_ because /startup is statically rendered: the server-only
-// VIBE_ENABLED would be read once at build time and silently frozen.
-const STUDIO_LIVE = process.env.NEXT_PUBLIC_VIBE_ENABLED === '1'
+type NavLink = { href: string; label: string; external?: boolean }
 
-const LINKS = [
-  ...(STUDIO_LIVE ? [{ href: STUDIO_URL, label: 'Try it now' }] : []),
+// Every link but the first is an in-page anchor; the HAZL one leaves the site,
+// so it is the only one that carries target/rel.
+const LINKS: NavLink[] = [
+  { href: HAZL_URL, label: 'Try it now', external: true },
   { href: '#how', label: 'How it works' },
   { href: '#examples', label: 'What we build' },
   { href: '#pricing', label: 'Pricing' },
   { href: '#faq', label: 'FAQ' },
 ]
+
+const externalProps = (l: NavLink) => (l.external ? { target: '_blank', rel: 'noreferrer' } : {})
 
 export function StartupNav() {
   const [open, setOpen] = useState(false)
@@ -52,7 +54,7 @@ export function StartupNav() {
       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
         <div className="startup-nav-links">
           {LINKS.map((l) => (
-            <a key={l.href} href={l.href} className="hz-link" style={{ fontSize: 14 }}>
+            <a key={l.href} href={l.href} {...externalProps(l)} className="hz-link" style={{ fontSize: 14 }}>
               {l.label}
             </a>
           ))}
@@ -112,6 +114,7 @@ export function StartupNav() {
             <a
               key={l.href}
               href={l.href}
+              {...externalProps(l)}
               onClick={() => setOpen(false)}
               className="hz-link"
               style={{ fontSize: 16, padding: '12px 0', borderBottom: '1px solid rgba(255,255,255,.07)' }}
