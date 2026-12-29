@@ -7,7 +7,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hazlsolutions.com'
 export const metadata: Metadata = {
   title: { absolute: 'Affordable software development from $80/mo — HAZL Solutions' },
   description:
-    'Affordable, done-for-you software development for founders and small businesses. We design, build, secure & run a revenue-ready app — or fix your AI-built prototype — from $80/month CAD, live in 2 weeks, no upfront cost. Canadian team; your data stays secure.',
+    'Affordable, done-for-you software development for founders and small businesses. We design, build, secure & run a revenue-ready app — or fix your AI-built prototype — from $80/month USD, live in 2 weeks, no upfront cost. Canadian team; your data stays secure.',
   keywords: [
     'affordable software development',
     'cheap software development',
@@ -33,14 +33,14 @@ export const metadata: Metadata = {
     siteName: 'HAZL Solutions',
     title: 'Affordable software development, done-for-you — from $80/month',
     description:
-      'Affordable, done-for-you software development. Start from an idea, or bring an AI-built app that isn’t market-ready — we design, fix, secure & scale it into a revenue-ready product. Live in 2 weeks, $80/month CAD, nothing upfront. Built & hosted in Canada.',
+      'Affordable, done-for-you software development. Start from an idea, or bring an AI-built app that isn’t market-ready — we design, fix, secure & scale it into a revenue-ready product. Live in 2 weeks, $80/month USD, nothing upfront. Built & hosted in Canada.',
     // og:image supplied by ./opengraph-image.tsx ($80 tile, 1200×630).
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Affordable software development, done-for-you — from $80/month',
     description:
-      'Affordable, done-for-you software development. Start from an idea, or bring an AI-built app that isn’t market-ready — we design, fix, secure & scale it into a revenue-ready product. Live in 2 weeks, $80/month CAD, nothing upfront.',
+      'Affordable, done-for-you software development. Start from an idea, or bring an AI-built app that isn’t market-ready — we design, fix, secure & scale it into a revenue-ready product. Live in 2 weeks, $80/month USD, nothing upfront.',
     // twitter:image falls back to the per-route og:image.
   },
 }
@@ -57,13 +57,13 @@ const serviceJsonLd = {
     'Affordable, done-for-you software development: HAZL builds a real, revenue-ready app for non-technical founders — or productionizes an AI-built prototype — and runs it end-to-end on HAZL Cloud (hosting, security, backups, updates and scaling) for one low monthly price.',
   offers: {
     '@type': 'Offer',
-    priceCurrency: 'CAD',
+    priceCurrency: 'USD',
     price: '80',
     availability: 'https://schema.org/InStock',
     priceSpecification: {
       '@type': 'UnitPriceSpecification',
       price: '80',
-      priceCurrency: 'CAD',
+      priceCurrency: 'USD',
       unitText: 'per month',
       referenceQuantity: { '@type': 'QuantitativeValue', value: '1', unitCode: 'MON' },
     },

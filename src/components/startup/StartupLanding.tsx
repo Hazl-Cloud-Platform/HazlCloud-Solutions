@@ -278,7 +278,7 @@ export function StartupLanding() {
                 </span>
               </div>
               <div style={{ fontSize: 16, fontWeight: 600, marginTop: 2 }}>
-                CAD / month — all it takes to go to market.
+                USD / month — all it takes to go to market.
               </div>
               <div style={{ height: 1, background: 'rgba(0,0,0,.18)', margin: '20px 0' }} />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
@@ -570,7 +570,7 @@ export function StartupLanding() {
                 <span style={{ fontSize: 18, color: 'rgba(255,255,255,.55)', marginTop: 16 }}>/ mo</span>
               </div>
               <div style={{ fontSize: 16, color: 'rgba(255,255,255,.7)', marginTop: 14, maxWidth: 280 }}>
-                CAD, all-in. No build fee, no setup fee, nothing upfront.
+                USD, all-in. No build fee, no setup fee, nothing upfront.
               </div>
               <a
                 href={CTA_URL}
@@ -777,7 +777,7 @@ export function StartupLanding() {
               color: 'rgba(255,255,255,.4)',
             }}
           >
-            <span>© HAZL Solutions. All prices in CAD.</span>
+            <span>© HAZL Solutions. All prices in USD.</span>
             <span>Powered by HAZL Cloud</span>
           </div>
         </div>

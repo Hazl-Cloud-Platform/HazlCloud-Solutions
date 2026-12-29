@@ -108,7 +108,7 @@ export function renderOgImage(opts: { eyebrow: string; title: string; variant?: 
                 <span style={{ fontSize: 52, fontWeight: 800, marginTop: 20 }}>$</span>
                 <span style={{ fontSize: 156, fontWeight: 800, lineHeight: 1, letterSpacing: -7 }}>80</span>
               </div>
-              <div style={{ display: 'flex', fontSize: 23, fontWeight: 700, marginTop: 2 }}>CAD / month</div>
+              <div style={{ display: 'flex', fontSize: 23, fontWeight: 700, marginTop: 2 }}>USD / month</div>
               <div style={{ display: 'flex', width: '100%', height: 2, background: 'rgba(0,0,0,0.18)', margin: '18px 0' }} />
               <div style={{ display: 'flex', fontSize: 21, fontWeight: 700 }}>No upfront cost</div>
             </div>

@@ -1,6 +1,6 @@
 # HAZL Solutions
 
-> HAZL Solutions is a Canadian company based in Calgary, Alberta. For non-technical founders and small businesses we offer affordable, done-for-you software development: we design, build, secure, and run a real, revenue-ready app — or fix and productionize an AI-built ("vibe-coded") prototype that isn't market-ready — from $80/month CAD, live in about two weeks, with no upfront cost, on HAZL Cloud, our managed platform, hosted in Canada. For enterprises and IT teams we provide DevOps consulting and implementation — "your gateway from laptop to production": a bench of 60+ developers and DevOps engineers who embed with a business unit as forward-deployed engineers, second into your team under your direction, or run it for you as a managed service — taking AI-built and legacy apps from laptop to governed production.
+> HAZL Solutions is a Canadian company based in Calgary, Alberta. For non-technical founders and small businesses we offer affordable, done-for-you software development: we design, build, secure, and run a real, revenue-ready app — or fix and productionize an AI-built ("vibe-coded") prototype that isn't market-ready — from $80/month USD, live in about two weeks, with no upfront cost, on HAZL Cloud, our managed platform, hosted in Canada. For enterprises and IT teams we provide DevOps consulting and implementation — "your gateway from laptop to production": a bench of 60+ developers and DevOps engineers who embed with a business unit as forward-deployed engineers, second into your team under your direction, or run it for you as a managed service — taking AI-built and legacy apps from laptop to governed production.
 
 ## What we do
 - Build a real, revenue-ready app from your idea — design, payments, logins, customer accounts, your data, backups, and security, wired up and tested.
@@ -16,7 +16,7 @@
 - Three ways to engage on the enterprise side: forward-deployed engineers (our engineers sit with your business unit), secondment (our engineers join your team, under your direction), and managed services (we run it: monitoring, patching, backups, on-call, cost reporting). We usually recommend starting with a DevOps assessment, then mixing models. Canadian hosting is available via HAZL Cloud.
 
 ## Pricing (startup offer)
-- From $80/month CAD, all-in. No build fee, no setup fee, nothing upfront.
+- From $80/month USD, all-in. No build fee, no setup fee, nothing upfront.
 - Typically live in ~2 weeks for a focused first version, then improved weekly.
 - Cancel anytime. You own your app and your data.
 
